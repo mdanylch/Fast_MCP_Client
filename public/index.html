@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Client · Chat</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-title">Fast MCP Client</span>
+          <span class="brand-sub">OpenAI + remote MCP</span>
+        </div>
+        <div class="header-actions">
+          <span id="mcp-pill" class="pill pill-unknown">MCP: …</span>
+          <button type="button" id="btn-tools" class="btn secondary" disabled>
+            Tools
+          </button>
+          <button type="button" id="btn-reconnect" class="btn secondary">
+            Reconnect MCP
+          </button>
+          <button type="button" id="btn-clear" class="btn ghost">Clear chat</button>
+        </div>
+      </header>
+
+      <main class="chat">
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="chat-form" class="composer">
+          <textarea
+            id="input"
+            rows="2"
+            placeholder="Message the agent…"
+            autocomplete="off"
+          ></textarea>
+          <button type="submit" id="send" class="btn primary">Send</button>
+        </form>
+      </main>
+    </div>
+
+    <dialog id="tools-dialog" class="modal">
+      <div class="modal-inner">
+        <header class="modal-head">
+          <h2>MCP tools</h2>
+          <button type="button" class="btn ghost" data-close>Close</button>
+        </header>
+        <ul id="tools-dialog-list" class="tools-list"></ul>
+      </div>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
