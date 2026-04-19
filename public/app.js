@@ -36,15 +36,21 @@ async function refreshMcpStatus() {
     const r = await fetch('/api/mcp/status');
     const data = await r.json();
     if (data.connected) {
-      mcpPill.textContent = `MCP: connected (${data.toolCount} tools)`;
+      const keyHint = data.apiKeyConfigured ? ' · key' : '';
+      mcpPill.textContent = `MCP: connected (${data.toolCount} tools)${keyHint}`;
       mcpPill.className = 'pill pill-ok';
+      mcpPill.title = data.apiKeyConfigured
+        ? 'API key is configured on the server (API_KEY)'
+        : 'No API_KEY set on server (add if your gateway requires it)';
       btnTools.disabled = false;
       cachedTools = data.tools || [];
       renderToolsDialog();
     } else {
       mcpPill.textContent = `MCP: error`;
       mcpPill.className = 'pill pill-bad';
-      mcpPill.title = data.error || '';
+      mcpPill.title = [data.error, data.apiKeyConfigured ? 'key set' : 'no key']
+        .filter(Boolean)
+        .join(' · ');
     }
   } catch (e) {
     mcpPill.textContent = 'MCP: unreachable';

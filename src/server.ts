@@ -8,6 +8,7 @@ import type { ChatCompletionMessageParam } from 'openai/resources/chat/completio
 import {
   ensureMcpConnected,
   getMcpServerUrlString,
+  isApiKeyConfigured,
   isMcpConnected,
   resetMcpConnection
 } from './mcpClient.js';
@@ -54,7 +55,8 @@ app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     mcpConnected: isMcpConnected(),
-    mcpUrl: getMcpServerUrlString()
+    mcpUrl: getMcpServerUrlString(),
+    apiKeyConfigured: isApiKeyConfigured()
   });
 });
 
@@ -65,6 +67,7 @@ app.get('/api/mcp/status', async (_req, res) => {
     res.json({
       connected: true,
       url: getMcpServerUrlString(),
+      apiKeyConfigured: isApiKeyConfigured(),
       toolCount: tools.tools.length,
       tools: tools.tools.map((t) => ({
         name: t.name,
@@ -76,6 +79,7 @@ app.get('/api/mcp/status', async (_req, res) => {
     res.status(503).json({
       connected: false,
       url: getMcpServerUrlString(),
+      apiKeyConfigured: isApiKeyConfigured(),
       error: msg
     });
   }
@@ -88,6 +92,7 @@ app.post('/api/mcp/reconnect', async (_req, res) => {
     const tools = await client.listTools();
     res.json({
       ok: true,
+      apiKeyConfigured: isApiKeyConfigured(),
       toolCount: tools.tools.length,
       tools: tools.tools.map((t) => ({
         name: t.name,
@@ -96,7 +101,11 @@ app.post('/api/mcp/reconnect', async (_req, res) => {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
-    res.status(503).json({ ok: false, error: msg });
+    res.status(503).json({
+      ok: false,
+      error: msg,
+      apiKeyConfigured: isApiKeyConfigured()
+    });
   }
 });
 

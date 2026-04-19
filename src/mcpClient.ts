@@ -4,6 +4,11 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 /**
  * Remote FastMCP servers typically expose Streamable HTTP at `/mcp` (FastMCP default).
  * If your server uses a custom path, set `MCP_SERVER_URL` to the full MCP endpoint URL.
+ *
+ * Optional API key (e.g. Webex / gateway in front of MCP):
+ * - `API_KEY` — sent on every MCP HTTP request
+ * - `API_KEY_HEADER_NAME` — default `Authorization` (`Bearer <key>`) or e.g. `X-API-Key` (plain key)
+ * - `API_KEY_VALUE_FORMAT` — optional `bearer` | `plain`; if omitted, inferred from header name
  */
 const DEFAULT_MCP_URL =
   'https://y4drgmvgpb.us-east-1.awsapprunner.com/mcp';
@@ -19,6 +24,38 @@ function getMcpUrl(): URL {
 
 export function getMcpServerUrlString(): string {
   return getMcpUrl().toString();
+}
+
+/** True if `API_KEY` is set (never log the value). */
+export function isApiKeyConfigured(): boolean {
+  return Boolean(process.env.API_KEY?.trim());
+}
+
+function getApiKeyRequestInit(): RequestInit | undefined {
+  const key = process.env.API_KEY?.trim();
+  if (!key) {
+    return undefined;
+  }
+
+  const headerName =
+    process.env.API_KEY_HEADER_NAME?.trim() || 'Authorization';
+  const formatRaw = process.env.API_KEY_VALUE_FORMAT?.trim().toLowerCase();
+
+  let useBearer: boolean;
+  if (formatRaw === 'bearer') {
+    useBearer = true;
+  } else if (formatRaw === 'plain') {
+    useBearer = false;
+  } else {
+    useBearer = headerName.toLowerCase() === 'authorization';
+  }
+
+  const value = useBearer ? `Bearer ${key}` : key;
+  return {
+    headers: {
+      [headerName]: value
+    }
+  };
 }
 
 export async function ensureMcpConnected(): Promise<Client> {
@@ -44,8 +81,10 @@ export async function ensureMcpConnected(): Promise<Client> {
     };
 
     const sessionId = transport?.sessionId;
+    const requestInit = getApiKeyRequestInit();
     const t = new StreamableHTTPClientTransport(url, {
-      sessionId
+      sessionId,
+      ...(requestInit ? { requestInit } : {})
     });
 
     await c.connect(t);
